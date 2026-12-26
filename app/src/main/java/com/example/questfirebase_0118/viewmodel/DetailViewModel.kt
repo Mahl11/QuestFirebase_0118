@@ -23,7 +23,9 @@ class DetailViewModel(
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
-    private val idSiswa: Int = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     var statusUiDetail: StatusUiDetail by mutableStateOf(StatusUiDetail.Loading)
         private set
@@ -36,7 +38,7 @@ class DetailViewModel(
         viewModelScope.launch {
             statusUiDetail = StatusUiDetail.Loading
             statusUiDetail = try {
-                val siswa = repositorySiswa.getSatuSiswa(idSiswa.toLong())
+                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
                 if (siswa != null) {
                     StatusUiDetail.Success(satuSiswa = siswa)
                 } else {
@@ -51,6 +53,11 @@ class DetailViewModel(
     }
 
     suspend fun hapusSatuSiswa() {
-        repositorySiswa.hapusSatuSiswa(idSiswa.toLong())
+        try {
+            repositorySiswa.hapusSatuSiswa(idSiswa)
+            println("Sukses Hapus Data: $idSiswa")
+        } catch (e: Exception) {
+            println("Gagal Hapus Data: ${e.message}")
+        }
     }
 }
